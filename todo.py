@@ -149,10 +149,11 @@ def list_todos():
 
 def search_todos():
     """
-    Search for todos by keyword.
+    Search for todos by keyword or number.
 
     Features:
-        - Searches in title and description fields
+        - Search by todo number (e.g., "1", "2", "3")
+        - Search by keyword in title and description fields
         - Case-insensitive search
         - Displays results in table format
         - Interactive detail view for matches
@@ -165,14 +166,46 @@ def search_todos():
         print("No todos found. Your list is empty!")
         return
 
-    # Get search keyword
-    keyword = input("Enter search keyword: ").strip()
+    # Get search keyword or number
+    keyword = input("Enter search keyword or todo number: ").strip()
 
     if not keyword:
         print("[ERROR] Search keyword cannot be empty!")
         return
 
-    # Search for matching todos (case-insensitive)
+    # Check if input is a number (search by todo number)
+    if keyword.isdigit():
+        todo_num = int(keyword)
+
+        if 1 <= todo_num <= len(todos):
+            # Show the specific todo directly
+            todo = todos[todo_num - 1]
+            status_text = todo['status'].upper()
+
+            # Apply color to status
+            if status_text == 'COMPLETED':
+                colored_status = f"{Colors.GREEN}{status_text}{Colors.RESET}"
+            else:
+                colored_status = f"{Colors.RED}{status_text}{Colors.RESET}"
+
+            print(f"\n--- Todo #{todo_num} ---")
+            print("\n" + "=" * 80)
+            print("FULL TODO DETAILS")
+            print("=" * 80)
+            print(f"ID:                  {todo['id']}")
+            print(f"Title:               {todo['title']}")
+            print(f"Description:         {todo.get('shortdescription', 'N/A')}")
+            print(f"Priority:            {todo.get('priority', 'N/A').upper()}")
+            print(f"Status:              {colored_status}")
+            print(f"Created:             {datetime.fromisoformat(todo['created_at']).strftime('%Y-%m-%d %H:%M:%S')}")
+            print(f"Last Updated:        {datetime.fromisoformat(todo['updated_at']).strftime('%Y-%m-%d %H:%M:%S')}")
+            print("=" * 80)
+            return
+        else:
+            print(f"[ERROR] Invalid todo number! Please enter a number between 1 and {len(todos)}.")
+            return
+
+    # Search for matching todos by keyword (case-insensitive)
     keyword_lower = keyword.lower()
     matching_todos = []
 
